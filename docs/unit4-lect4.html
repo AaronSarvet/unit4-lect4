@@ -9,7 +9,7 @@
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.8.27">
 
-  <title>Censoring and introduction to non-parametric methods</title>
+  <title>Censoring and non-parametrics (continued)</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -27,6 +27,72 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-534cd8e3a96973385dffff3f4709048d.css">
   <link rel="stylesheet" href="styles.css">
@@ -127,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Censoring and introduction to non-parametric methods</h1>
+  <h1 class="title">Censoring and non-parametrics (continued)</h1>
 
 <div class="quarto-title-authors">
 </div>
@@ -138,419 +204,62 @@
 <ul>
 <li class="fragment">Review
 <ul>
-<li class="fragment">Parametric survival models</li>
+<li class="fragment">Estimating survival curves without parametric models or censoring</li>
+<li class="fragment">Censoring basics</li>
+<li class="fragment">Non-parametric survival with censoring and without assumptions</li>
+<li class="fragment">Non-parametric survival with censoring and with assumptions
+<ul>
+<li class="fragment">Intro to Kaplan-Meier</li>
 </ul></li>
-<li class="fragment">Censoring</li>
-<li class="fragment">Introduction to non-parametric hazards-based methods</li>
-<li class="fragment">Kaplan-Meier</li>
-<li class="fragment">Some time to briefly organize group work</li>
+</ul></li>
+<li class="fragment">Kaplan-Meier estimation, and inference</li>
+<li class="fragment">Nelson-Aalen estimation</li>
+</ul>
+</section>
+<section id="learning-objectives" class="slide level2">
+<h2>Learning objectives</h2>
+<ul>
+<li class="fragment">Review why censoring poses problems for inference on survival distributions</li>
+<li class="fragment">Make the connection between censoring and causal inference
+<ul>
+<li class="fragment">the role of assumptions and identification</li>
+</ul></li>
+<li class="fragment">Understand how non-parametric methods achieve inference in the context of censoring</li>
+<li class="fragment">Introduce hazards-based estimators and how to implement them</li>
 </ul>
 </section>
 <section id="review" class="slide level2">
 <h2>Review</h2>
-<p>Exponential distribution:</p>
 <ul>
-<li class="fragment">characterized by a single “rate” parameter <span class="math inline">\(\lambda\)</span>
+<li class="fragment">Censoring: why does it pose problems for parametric survival analysis?
 <ul>
-<li class="fragment"><span class="math inline">\(\mathbb{E}[T] = \frac{1}{\lambda}\)</span></li>
+<li class="fragment">MLE is impossible when there is missing data, without additional assumptions</li>
 </ul></li>
-<li class="fragment"><span class="math inline">\(f(t)= \lambda exp(-\lambda t)\)</span></li>
-<li class="fragment"><span class="math inline">\(F(t) = 1- exp(-\lambda t)\)</span></li>
-<li class="fragment"><span class="math inline">\(S(t) = exp(-\lambda t)\)</span></li>
-<li class="fragment">A constant hazard model</li>
+<li class="fragment">Non-parametric (NP) methods: makes no assumptions on the distribution of the survival curve.</li>
+<li class="fragment">most-basic NP approaches make inference on <span class="math inline">\(P(Y_t=1)\)</span> for all <span class="math inline">\(t\)</span>.</li>
 </ul>
 </section>
 <section id="review-1" class="slide level2">
 <h2>Review</h2>
-
-<img data-src="images/R-plot-exponential.jpg" style="width:50.0%" class="r-stretch"></section>
+<ul>
+<li class="fragment">Uncensored data: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23</li>
+<li class="fragment">Censored data: <span class="math inline">\(6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+\)</span> <span class="math inline">\(19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+\)</span></li>
+<li class="fragment"><span class="math inline">\(\{Y_t\}\)</span> process is not FULLY observed</li>
+<li class="fragment"><span class="math inline">\(X\)</span> is time of censoring, <span class="math inline">\(C\)</span> indicates <span class="math inline">\(X&lt;T\)</span>.</li>
+<li class="fragment">We fully observe:
+<ul>
+<li class="fragment"><span class="math inline">\(T^* = min(X, T)\)</span></li>
+<li class="fragment"><span class="math inline">\(T_L = I(C=1)X + I(C=0)T\)</span></li>
+<li class="fragment"><span class="math inline">\(T_U = I(C=1)\infty + I(C=0)T\)</span></li>
+</ul></li>
+<li class="fragment">How can we use <span class="math inline">\(T^*, T_L, T_U\)</span> to do inference on <span class="math inline">\(S(t)\)</span>?</li>
+</ul>
+</section>
 <section id="review-2" class="slide level2">
 <h2>Review</h2>
-<p>Exponential distribution:</p>
-<ul>
-<li class="fragment">in the exponential family: GLMs!</li>
-<li class="fragment">canonical link function is the identity</li>
-<li class="fragment"><span class="math inline">\(\mathbb{E}[T \mid A] = \beta_0 + \beta_1A\)</span></li>
-<li class="fragment"><span class="math inline">\(\lambda(t \mid A) = \frac{1}{\beta_0 + \beta_1A}\)</span></li>
-<li class="fragment"><span class="math inline">\(S(t \mid A) = exp\Big(-\frac{t}{\beta_0 + \beta_1A}\Big)\)</span></li>
-</ul>
-</section>
-<section id="review-3" class="slide level2">
-<h2>Review</h2>
-<p>The <em>Weibull distribution</em> generalizes the exponential distribution, and has two parameters</p>
-<ul>
-<li class="fragment"><span class="math inline">\(\lambda\)</span>: the <em>scale</em> parameter<br>
-</li>
-<li class="fragment"><span class="math inline">\(\gamma\)</span>: the <em>shape</em> parameter</li>
-</ul>
-<p><span class="math display">\[\begin{align*}
-S(t) &amp;= e^{-\lambda t^\gamma} \\
-f(t) &amp;=  \frac{-d}{dt}S(t)=\gamma \lambda t^{\gamma-1}
-e^{-\lambda t^\gamma}\\
-\lambda(t) &amp;= \gamma \lambda t^{\gamma-1}\\
-\Lambda(t) &amp;= \int_0^t\lambda(u) du = \lambda t^\gamma
-\end{align*}\]</span></p>
-</section>
-<section id="review-4" class="slide level2 smaller">
-<h2>Review</h2>
-<ul>
-<li class="fragment"><span class="math inline">\(\gamma=1 \rightarrow \mbox{ constant hazard}\)</span></li>
-<li class="fragment"><span class="math inline">\(0&lt;\gamma&lt;1 \rightarrow \mbox{ decreasing hazard}\)</span></li>
-<li class="fragment"><span class="math inline">\(\gamma &gt; 1 \rightarrow \mbox{ increasing hazard}\)</span></li>
-</ul>
 
-<img data-src="images/R-plot-Weibull.jpg" style="width:50.0%" class="r-stretch"></section>
-<section id="parametric-survival" class="slide level2">
-<h2>Parametric survival</h2>
-<ul>
-<li class="fragment">Parametric models are nice because we can write down the likelihood</li>
-<li class="fragment">With the likelihood, we can do MLE</li>
-<li class="fragment">But to evaluate the likelihood we need to observe all of the data…</li>
-</ul>
-</section>
-<section id="limitations-of-parametric-survival-analysis" class="slide level2">
-<h2>Limitations of parametric survival analysis</h2>
-<ul>
-<li class="fragment">Censoring in a fundamental feature of survival data:</li>
-<li class="fragment">In most studies, we do not measure <span class="math inline">\(T\)</span> for all individuals
-<ul>
-<li class="fragment">instead, we measure some other variable <span class="math inline">\(T^*\)</span></li>
-<li class="fragment"><span class="math inline">\(X\)</span> is the time an individual is “lost-to-follow-up”</li>
-<li class="fragment"><span class="math inline">\(T^* := min(X, T)\)</span></li>
-<li class="fragment"><span class="math inline">\(C\)</span> indicates whether a person was censored, i.e., <span class="math inline">\(C = I(X&lt;T)\)</span></li>
-</ul></li>
-</ul>
-</section>
+<img data-src="unit4-lect4_files/figure-revealjs/unnamed-chunk-1-1.png" width="960" class="r-stretch"></section>
 <section id="censoring" class="slide level2">
-<h2>Censoring</h2>
-<p>Sources of censoring:</p>
-<ul>
-<li class="fragment">studies end at a particular calendar date.</li>
-<li class="fragment">individuals drop out of a study
-<ul>
-<li class="fragment">possibly because of side-effects of one of the treatments…</li>
-</ul></li>
-</ul>
-</section>
-<section id="censoring-1" class="slide level2">
-<h2>Censoring</h2>
-<ul>
-<li class="fragment">Most practical methods in survival analysis seek to solve a more difficult problem than regular statistical objectives: do inference on <span class="math inline">\(S(t)\)</span> using incomplete data on <span class="math inline">\(T\)</span>.
-<ul>
-<li class="fragment">For some individuals we observe <span class="math inline">\(T\)</span> directly, for other individuals we only partially observe <span class="math inline">\(T\)</span></li>
-<li class="fragment">partial observation of the <strong>event process</strong>.</li>
-</ul></li>
-<li class="fragment">we need <strong>assumptions</strong> to do inference on <span class="math inline">\(S(t)\)</span></li>
-<li class="fragment">we will need to do <strong>identification</strong> and we will end up with more exotic estimators directly motivated by this process.</li>
-</ul>
-</section>
-<section id="censoring-2" class="slide level2">
-<h2>Censoring</h2>
-<p>To motivate some approaches that work in the presence of censoring, lets first consider an example without censoring and discrete time points.</p>
-<ul>
-<li class="fragment"><p><em>Time to relapse</em> (weeks) for 21 leukemia patients who received control treatment:</p>
-<ul>
-<li class="fragment">1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23</li>
-</ul></li>
-<li class="fragment"><p>How would you estimate a survival curve without parametric assumptions?…</p></li>
-<li class="fragment"><p>Let’s return to our event process.</p></li>
-<li class="fragment"><p>What is the probability that an individual survives more than 10 weeks?</p>
-<ul>
-<li class="fragment"><span class="math inline">\(\widehat{S}(10) = P(Y_{10}=0) = \widehat{P}(T &gt; 10)=8/21 = 0.38\)</span> (since 8 people survived more than 10 weeks)</li>
-</ul></li>
-<li class="fragment"><p>What about the probability that an individual survives more than 8 weeks?</p>
-<ul>
-<li class="fragment"><span class="math inline">\(\widehat{S}(8) =  \widehat P(T &gt; 8) = 8/21 = 0.38\)</span> (the four events at 8 weeks are counted as having already failed)</li>
-</ul></li>
-</ul>
-</section>
-<section id="censoring-3" class="slide level2">
-<h2>Censoring</h2>
-<p>Generally… <span class="math display">\[
-\widehat{S}(t) = \frac{\#~individuals~ with~T &gt; t}{total~sample~size}
-\]</span></p>
-</section>
-<section id="empirical-survival-function" class="slide level2 smaller">
-<h2>Empirical survival function</h2>
-<p>1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23</p>
-<div class="smaller">
-<table class="caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 45%">
-<col style="width: 28%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Values of <span class="math inline">\(t\)</span></th>
-<th style="text-align: right;"># individuals with <span class="math inline">\(T &gt; t\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(\widehat{S}(t)\)</span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(0  \le t &lt; 1\)</span></td>
-<td style="text-align: right;">21</td>
-<td style="text-align: right;"><span class="math inline">\(21/21 = 1.000\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(1  \le t &lt; 2\)</span></td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;"><span class="math inline">\(19/21 = 0.905\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(2  \le t &lt; 3\)</span></td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;"><span class="math inline">\(17/21 = 0.809\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(3  \le t &lt; 4\)</span></td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;"><span class="math inline">\(16/21 = 0.762\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(4  \le t &lt; 5\)</span></td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;"><span class="math inline">\(14/21 = 0.667\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(5  \le t &lt; 8\)</span></td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;"><span class="math inline">\(12/21 = 0.571\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(8  \le t &lt; 11\)</span></td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;"><span class="math inline">\(8/21 = 0.381\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(11 \le t &lt; 12\)</span></td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;"><span class="math inline">\(6/21 = 0.286\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(12 \le t &lt; 15\)</span></td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;"><span class="math inline">\(4/21 = 0.191\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(15 \le t &lt; 17\)</span></td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;"><span class="math inline">\(3/21 = 0.143\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(17 \le t &lt; 22\)</span></td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;"><span class="math inline">\(2/21 = 0.095\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(22 \le t &lt; 23\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(1/21 = 0.048\)</span></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="censoring-4" class="slide level2">
-<h2>Censoring…</h2>
-<p>Consider time to relapse (weeks) for leukemia patients in the treatment group. Times with <span class="math inline">\(^+\)</span> are right censored: <span class="math inline">\(6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+\)</span> <span class="math inline">\(19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+\)</span></p>
-<ul>
-<li class="fragment">Estimate <span class="math inline">\(S(-6)\)</span>?
-<ul>
-<li class="fragment"><span class="math inline">\(\widehat{S}(6-)= 21/21\)</span></li>
-</ul></li>
-<li class="fragment">Estimate <span class="math inline">\(S(6)\)</span>?
-<ul>
-<li class="fragment">Let’s assume that “censoring at time <span class="math inline">\(t\)</span>” have occurred just before <span class="math inline">\(t\)</span>.</li>
-<li class="fragment"><span class="math inline">\(\widehat{S}(6) = 17/21\)</span> is not consistent: (since status of one person censored at time 6 unknown)</li>
-</ul></li>
-</ul>
-</section>
-<section id="censoring-5" class="slide level2">
-<h2>Censoring…</h2>
-<p><span class="math inline">\(6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+\)</span> <span class="math inline">\(19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+\)</span></p>
-<p>To make progress, let’s consider the event processes…</p>
-<ul>
-<li class="fragment">For uncensored individuals we observe <span class="math inline">\(Y^t =0\)</span> for <span class="math inline">\(t&lt;T\)</span>, <span class="math inline">\(Y^t =1\)</span> otherwise.</li>
-<li class="fragment">For censored individuals we observe <span class="math inline">\(Y^t =0\)</span> for <span class="math inline">\(t&lt;X\)</span>, <span class="math inline">\(Y^t = ?\)</span> otherwise.</li>
-</ul>
-</section>
-<section id="censoring-6" class="slide level2">
-<h2>Censoring…</h2>
-<p><span class="math inline">\(6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+\)</span> <span class="math inline">\(19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+\)</span></p>
-<p>Without any assumptions, we can only <strong>bound</strong> survival.</p>
-<ul>
-<li class="fragment">A valid <strong>lower</strong> bound for an index parameter is a parameter guaranteed to be lower than that index parameter</li>
-<li class="fragment">A valid <strong>upper</strong> bound is guaranteed to be higher than that index parameter</li>
-<li class="fragment">A sharp <strong>lower</strong> bound is the <strong>highest</strong> valid lower bound.</li>
-<li class="fragment">A sharp <strong>upper</strong> bound is the <strong>lowest</strong> valid upper bound.</li>
-</ul>
-</section>
-<section id="censoring-7" class="slide level2">
-<h2>Censoring…</h2>
-<p><span class="math inline">\(6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+\)</span> <span class="math inline">\(19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+\)</span></p>
-<ul>
-<li class="fragment">Define <span class="math inline">\(T_L = X\)</span> if <span class="math inline">\(C=1\)</span> and <span class="math inline">\(T_L = T\)</span> otherwise.</li>
-<li class="fragment">Define <span class="math inline">\(T_U = +\infty\)</span> if <span class="math inline">\(C=1\)</span> and <span class="math inline">\(T_U = T\)</span> otherwise.
-<ul>
-<li class="fragment">effectively, uniformly imputes the minimimum and maximum survival time, respectively.</li>
-<li class="fragment"><span class="math inline">\(T_L\)</span> and <span class="math inline">\(T_U\)</span> are fully observed</li>
-<li class="fragment"><span class="math inline">\(S_L(t) = P(T_L&gt;t)\)</span> is a sharp lower bound for <span class="math inline">\(S(t)\)</span></li>
-<li class="fragment"><span class="math inline">\(S_U(t) = P(T_U&gt;t)\)</span> is a sharp upper bound for <span class="math inline">\(S(t)\)</span></li>
-</ul></li>
-</ul>
-</section>
-<section id="censoring-8" class="slide level2">
-<h2>Censoring…</h2>
-<ul>
-<li class="fragment"><span class="math inline">\(T^*\)</span>: <span class="math inline">\({\color{blue}6^+},6,6,6,7,{\color{blue}9^+,10^+},10,{\color{blue}11^+},13,16,{\color{blue}17^+}\)</span> <span class="math inline">\({\color{blue}19^+,20^+},22,23,{\color{blue}25^+,32^+,32^+,34^+,35^+}\)</span></li>
-<li class="fragment"><span class="math inline">\(T_L\)</span>: <span class="math inline">\({\color{blue}6},6,6,6,7,{\color{blue}9,10},10,{\color{blue}11},13,16,{\color{blue}17}\)</span> <span class="math inline">\({\color{blue}19,20},22,23,{\color{blue}25,32,32,34,35}\)</span></li>
-</ul>
-<div class="smaller">
-<table class="caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 45%">
-<col style="width: 28%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Values of <span class="math inline">\(t\)</span></th>
-<th style="text-align: right;"># individuals with <span class="math inline">\(T_L &gt; t\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(\widehat{S}_L(t)\)</span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(0  \le t &lt; 6\)</span></td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;"><span class="math inline">\(21/21 = 1\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(6  \le t &lt; 7\)</span></td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;"><span class="math inline">\(17/21 = 0.81\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(7  \le t &lt; 9\)</span></td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;"><span class="math inline">\(16/21 = 0.76\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(9  \le t &lt; 10\)</span></td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;"><span class="math inline">\(15/21 = 0.71\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(10 \le t &lt; 11\)</span></td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;"><span class="math inline">\(13/21 = 0.62\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(11 \le t &lt; 13\)</span></td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;"><span class="math inline">\(12/21 = 0.57\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(13 \le t &lt; 16\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(11/21 = 0.52\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(16 \le t &lt; 17\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(10/21 = 0.48\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(\vdots\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(\vdots\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(\vdots\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(35 \le t &lt; 36\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(1/21 = 0.048\)</span></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="censoring-9" class="slide level2">
-<h2>Censoring…</h2>
-<ul>
-<li class="fragment"><span class="math inline">\(T^*\)</span>: <span class="math inline">\({\color{blue}6^+},6,6,6,7,{\color{blue}9^+,10^+},10,{\color{blue}11^+},13,16,{\color{blue}17^+}\)</span> <span class="math inline">\({\color{blue}19^+,20^+},22,23,{\color{blue}25^+,32^+,32^+,34^+,35^+}\)</span></li>
-<li class="fragment"><span class="math inline">\(T_U\)</span>: <span class="math inline">\(6,6,6,7,10,13,16\)</span> <span class="math inline">\(,22,23, {\color{blue} \infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty,\infty}\)</span></li>
-</ul>
-<div class="smaller">
-<table class="caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 45%">
-<col style="width: 28%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Values of <span class="math inline">\(t\)</span></th>
-<th style="text-align: right;"># individuals with <span class="math inline">\(T_U &gt; t\)</span></th>
-<th style="text-align: right;"><span class="math inline">\(\widehat{S}_U(t)\)</span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(0  \le t &lt; 6\)</span></td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;"><span class="math inline">\(21/21=1.00\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(6  \le t &lt; 7\)</span></td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;"><span class="math inline">\(18/21=0.86\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(7  \le t &lt; 10\)</span></td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;"><span class="math inline">\(17/21=0.81\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(10 \le t &lt; 13\)</span></td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;"><span class="math inline">\(16/21=0.76\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(13 \le t &lt; 16\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(15/21=0.71\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(16 \le t &lt; 22\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(14/21=0.67\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(22 \le t &lt; 23\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(13/21=0.62\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(\vdots\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(\vdots\)</span></td>
-<td style="text-align: right;"><span class="math inline">\(\vdots\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(23 \le t &lt; 36\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;"><span class="math inline">\(12/21 =0.57\)</span></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="censoring-10" class="slide level2">
-<h2>Censoring…</h2>
-
-<img data-src="unit4-lect3_files/figure-revealjs/unnamed-chunk-1-1.png" width="960" class="r-stretch"></section>
-<section id="censoring-11" class="slide level2">
 <h2>Censoring…</h2>
 <p>Can we do better by leveraging background knowledge? (i.e., can we use assumptions we believe in)?</p>
 <ul>
@@ -565,19 +274,20 @@ e^{-\lambda t^\gamma}\\
 <li class="fragment">We still have the same issue of not observing <span class="math inline">\(Y_t\)</span> for all individuals.</li>
 </ul>
 </section>
-<section id="censoring-12" class="slide level2">
+<section id="censoring-1" class="slide level2">
 <h2>Censoring…</h2>
 <p>Can we <strong>identify</strong> <span class="math inline">\(S(t)\)</span> in terms of variables we completely observe, under assumptions?</p>
 <ul>
-<li class="fragment">Independent censoring: <span class="math inline">\(T \perp C\)</span>
+<li class="fragment">Independent censoring: <span class="math inline">\(T \perp X\)</span>
 <ul>
-<li class="fragment"><span class="math inline">\(\lambda^*(k):=P(T=k \mid T \geq k, C&gt;k)\)</span></li>
-<li class="fragment"><span class="math inline">\(= P(T=k \mid T \geq k, C&gt;k)\)</span></li>
+<li class="fragment">equivalently: <span class="math inline">\(\{Y_t: t\in[0, +\infty]\} \perp X\)</span></li>
+<li class="fragment"><span class="math inline">\(\lambda^*(k):=P(Y_k=1 \mid Y_{k-1}=0, X&gt;k)\)</span></li>
+<li class="fragment"><span class="math inline">\(= P(T=k \mid T \geq k, X&gt;k) = P(T^*=k \mid T^* \geq k, X&gt;k)\)</span></li>
 <li class="fragment"><span class="math inline">\(S(t) =\prod\limits_{k=0}^t\Big(1-\lambda^*(k)\Big)\)</span></li>
 </ul></li>
 </ul>
 </section>
-<section id="censoring-13" class="slide level2">
+<section id="censoring-2" class="slide level2">
 <h2>Censoring…</h2>
 <p><span class="math inline">\(T^*\)</span>: <span class="math inline">\({\color{blue}6^+},6,6,6,7,{\color{blue}9^+,10^+},10,{\color{blue}11^+},13,16,{\color{blue}17^+}\)</span> <span class="math inline">\({\color{blue}19^+,20^+},22,23,{\color{blue}25^+,32^+,32^+,34^+,35^+}\)</span></p>
 <div class="smaller">
@@ -649,12 +359,134 @@ e^{-\lambda t^\gamma}\\
 </table>
 </div>
 </section>
-<section id="censoring-14" class="slide level2">
+<section id="censoring-3" class="slide level2">
 <h2>Censoring…</h2>
 
+<img data-src="unit4-lect4_files/figure-revealjs/unnamed-chunk-2-1.png" width="960" class="r-stretch"></section>
+<section id="the-km-estimator-with-censoring" class="slide level2">
+<h2>The KM estimator, with censoring</h2>
+<p>To estimate <span class="math inline">\(S(t)\)</span> for time <span class="math inline">\(t\)</span> within the interval <span class="math inline">\(\tau_k\)</span> and <span class="math inline">\(\tau_{k+1}\)</span> (i.e.&nbsp;<span class="math inline">\(\tau_k \leq t &lt; \tau_{k+1}\)</span>), consider the intervals defined by the ordered <span class="math inline">\(K\)</span> distinct observed event times, <span class="math inline">\([\tau_{0}, \tau_{1}), [\tau_{1}, \tau_{2}), \ldots, [\tau_{K-1}, \tau_{K}), [\tau_{K}, \tau_{K+1})\)</span></p>
+<ul>
+<li class="fragment">We assume that <span class="math inline">\(\tau_0=0, \tau_{K+1} =\infty, \;\; P(T &gt; \tau_0) = 1.\)</span></li>
+<li class="fragment">The KM estimator is constructed based on events within each interval <span class="math inline">\([\tau_{j}, \tau_{j+1})\)</span>:
+<ul>
+<li class="fragment"><span class="math inline">\(d_j\)</span> is the number of deaths in the interval <span class="math inline">\([\tau_{j}, \tau_{j+1})\)</span></li>
+<li class="fragment"><span class="math inline">\(r_j\)</span> is the number of individuals at risk in the interval <span class="math inline">\([\tau_{j}, \tau_{j+1})\)</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="censoring-in-the-km-estimator" class="slide level2">
+<h2>Censoring in the KM estimator</h2>
+<p>The KM estimator of the survival function <span class="math inline">\(S(t)=P(T &gt; t)\)</span> is <span class="math display">\[\widehat{S}(t) = \prod_{j: \tau_j \leq t} \frac{ r_j - d_j } {r_j} = \prod_{j: \tau_j \leq t} \left(1 - \frac{d_j}{r_j}\right), \text{where}\]</span></p>
+<ul>
+<li class="fragment"><span class="math inline">\(\tau_1, \ldots, \tau_K\)</span> are the <span class="math inline">\(K\)</span> distinct observed event times.</li>
+<li class="fragment"><span class="math inline">\(d_j\)</span> is the number of deaths at <span class="math inline">\(\tau_j\)</span></li>
+<li class="fragment"><span class="math inline">\(c_j\)</span> is the number of censored observations in the interval <span class="math inline">\([\tau_{j}, \tau_{j+1})\)</span>
+<ul>
+<li class="fragment">Censoring times tied at <span class="math inline">\(\tau_j\)</span> are included in <span class="math inline">\(c_j\)</span></li>
+</ul></li>
+<li class="fragment"><span class="math inline">\(r_j\)</span> is the number of individuals ``at risk’’ right before <span class="math inline">\(\tau_j\)</span> (i.e.&nbsp;everyone who has an event or is censored <em>at or after</em> that time).
+<ul>
+<li class="fragment">Hence, <span class="math inline">\(r_j = r_{j-1} - d_{j-1} - c_{j-1}\)</span></li>
+<li class="fragment">Alternatively, <span class="math inline">\(r_j = \sum_{l \ge j}(c_l+d_l)\)</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="kaplan-meier" class="slide level2">
+<h2>Kaplan Meier</h2>
+<ul>
+<li class="fragment">Uncensored data: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23</li>
+<li class="fragment">Censored data: <span class="math inline">\(6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+\)</span> <span class="math inline">\(19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+\)</span></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">load</span>(<span class="st">"/Users/asarvet/Library/CloudStorage/OneDrive-UniversityofMassachusetts/UMass/Teaching/Topics/2026/Lectures/Unit4-Survival/Data/cox.oakes.leukemia.rda"</span>)</span>
+<span id="cb1-2"><a></a><span class="fu">library</span>(survival)</span>
+<span id="cb1-3"><a></a>leukemia.remission <span class="ot">&lt;-</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(time, relapse) <span class="sc">~</span> group, </span>
+<span id="cb1-4"><a></a>                              <span class="at">data =</span> cox.oakes.leukemia)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="kaplan-meier-1" class="slide level2">
+<h2>Kaplan Meier</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">plot</span>(leukemia.remission, <span class="at">lty =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">mark.time =</span> <span class="cn">TRUE</span>, <span class="at">xlab =</span> <span class="st">"Weeks"</span>, </span>
+<span id="cb2-2"><a></a>     <span class="at">ylab =</span> <span class="st">"Survival Function"</span> )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+</div>
+<img data-src="unit4-lect4_files/figure-revealjs/unnamed-chunk-4-1.png" width="960" class="r-stretch"></section>
+<section id="numerical-output" class="slide level2">
+<h2>Numerical output</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">print</span>(leukemia.remission)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call: survfit(formula = Surv(time, relapse) ~ group, data = cox.oakes.leukemia)
+
+         n events median 0.95LCL 0.95UCL
+group=0 21     21      8       4      12
+group=1 21      9     23      16      NA</code></pre>
+</div>
+</div>
+</section>
+<section id="the-km-numerical-estimates-group-0" class="slide level2">
+<h2>The KM numerical estimates, group = 0</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>leukemia.group<span class="fl">.0</span> <span class="ot">=</span> <span class="fu">subset.data.frame</span>(cox.oakes.leukemia, group <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb5-2"><a></a>km.group<span class="fl">.0</span> <span class="ot">=</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(time, relapse) <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> leukemia.group<span class="fl">.0</span>)</span>
+<span id="cb5-3"><a></a></span>
+<span id="cb5-4"><a></a><span class="fu">summary</span>(km.group<span class="fl">.0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call: survfit(formula = Surv(time, relapse) ~ 1, data = leukemia.group.0)
+
+ time n.risk n.event survival std.err lower 95% CI upper 95% CI
+    1     21       2   0.9048  0.0641      0.78754        1.000
+    2     19       2   0.8095  0.0857      0.65785        0.996
+    3     17       1   0.7619  0.0929      0.59988        0.968
+    4     16       2   0.6667  0.1029      0.49268        0.902
+    5     14       2   0.5714  0.1080      0.39455        0.828
+    8     12       4   0.3810  0.1060      0.22085        0.657
+   11      8       2   0.2857  0.0986      0.14529        0.562
+   12      6       2   0.1905  0.0857      0.07887        0.460
+   15      4       1   0.1429  0.0764      0.05011        0.407
+   17      3       1   0.0952  0.0641      0.02549        0.356
+   22      2       1   0.0476  0.0465      0.00703        0.322
+   23      1       1   0.0000     NaN           NA           NA</code></pre>
+</div>
+</div>
+</section>
+<section id="the-km-numerical-estimates-group-1" class="slide level2">
+<h2>The KM numerical estimates, group = 1</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>leukemia.group<span class="fl">.1</span> <span class="ot">=</span> <span class="fu">subset.data.frame</span>(cox.oakes.leukemia, group <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb7-2"><a></a>km.group<span class="fl">.1</span> <span class="ot">=</span> <span class="fu">survfit</span>(<span class="fu">Surv</span>(time, relapse) <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> leukemia.group<span class="fl">.1</span>)</span>
+<span id="cb7-3"><a></a></span>
+<span id="cb7-4"><a></a><span class="fu">summary</span>(km.group<span class="fl">.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call: survfit(formula = Surv(time, relapse) ~ 1, data = leukemia.group.1)
+
+ time n.risk n.event survival std.err lower 95% CI upper 95% CI
+    6     21       3    0.857  0.0764        0.720        1.000
+    7     17       1    0.807  0.0869        0.653        0.996
+   10     15       1    0.753  0.0963        0.586        0.968
+   13     12       1    0.690  0.1068        0.510        0.935
+   16     11       1    0.627  0.1141        0.439        0.896
+   22      7       1    0.538  0.1282        0.337        0.858
+   23      6       1    0.448  0.1346        0.249        0.807</code></pre>
+</div>
+</div>
+<p>Subsets used here only to fit output on slides.</p>
+<p> prints values for both groups.</p>
+</section>
+<section id="standard-error-of-the-km-estimator" class="slide level2">
+<h2>Standard error of the KM estimator</h2>
+<p><em>Greenwood’s formula</em> is the most commonly used estimate of the KM’s standard error. <span class="math display">\[\widehat{\text{var}} [\widehat{S}(t)] =
+[\widehat{S}(t)]^2 \, \sum_{j: \tau_j \leq t} \frac{d_j}{(r_j-d_j) r_j}\]</span></p>
+<p><span class="math display">\[\widehat{\text{s.e.}} [\widehat{S}(t)] =
+\widehat{S}(t) \, [\sum_{j: \tau_j \leq t} \frac{d_j}{(r_j-d_j) r_j}]^{1/2}\]</span></p>
+<ul>
+<li class="fragment">Since the KM estimator is a function of time, there is an estimate of the standard error (or the variance) at each time.</li>
+</ul>
 
 
-<img data-src="unit4-lect3_files/figure-revealjs/unnamed-chunk-2-1.png" width="960" class="r-stretch"></section>
+</section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">

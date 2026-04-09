@@ -1,0 +1,348 @@
+---
+title: "Censoring and non-parametrics (continued)"
+
+format:
+  revealjs:
+    slide-level: 2
+    incremental: true
+    slide-number: true
+    controls: true
+    autoScale: true
+    minScale: 0.6
+    maxScale: 1.0
+    center: false
+    margin: 0.05
+    css: styles.css
+
+    html-math-method:
+      method: mathjax
+      url: https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+    mathjax:
+      macros:
+        independent: "\\perp\\!\\!\\perp"
+---
+
+## Agenda
+
+- Review
+  - Estimating survival curves without parametric models or censoring
+  - Censoring basics
+  - Non-parametric survival with censoring and without assumptions
+  - Non-parametric survival with censoring and with assumptions
+    - Intro to Kaplan-Meier
+- Kaplan-Meier estimation, and inference
+- Nelson-Aalen estimation
+
+## Learning objectives
+
+ - Review why censoring poses problems for inference on survival distributions
+ - Make the connection between censoring and causal inference
+   - the role of assumptions and identification
+ - Understand how non-parametric methods achieve inference in the context of censoring
+ - Introduce hazards-based estimators and how to implement them
+ 
+## Review
+
+- Censoring: why does it pose problems for parametric survival analysis?
+  - MLE is impossible when there is missing data, without additional assumptions
+- Non-parametric (NP) methods: makes no assumptions on the distribution of the survival curve.
+ - most-basic NP approaches make inference on $P(Y_t=1)$ for all $t$.
+
+## Review
+
+- Uncensored data: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23
+- Censored data: $6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+$ $19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+$
+ - $\{Y_t\}$ process is not FULLY observed
+ - $X$ is time of censoring, $C$ indicates $X<T$.
+ - We fully observe:
+   - $T^* = min(X, T)$
+   - $T_L = I(C=1)X + I(C=0)T$
+   - $T_U = I(C=1)\infty + I(C=0)T$
+ - How can we use $T^*, T_L, T_U$ to do inference on $S(t)$?
+
+## Review
+
+```{r}
+library(ggplot2)
+
+# Data
+x <- c(6,6,6,6,7,9,10,10,11,13,16,17,19,20,22,23,25,32,32,34,35)
+C <- c(1,0,0,0,0,1,1,0,1,0,0,1,1,1,0,0,1,1,1,1,1)
+
+T_L <- x
+T_U <- ifelse(C == 1, Inf, x)
+
+# Grid
+t_grid <- seq(0, 36, by = 0.01)
+
+# Empirical survival
+S_L <- sapply(t_grid, function(t) mean(T_L > t))
+S_U <- sapply(t_grid, function(t) mean(T_U > t))
+
+plot_df <- data.frame(
+  t = t_grid,
+  S_L = S_L,
+  S_U = S_U
+)
+
+# Plot
+ggplot(plot_df, aes(x = t)) +
+  # Ribbon (identified region)
+  geom_ribbon(aes(ymin = S_L, ymax = S_U),
+              alpha = 0.2) +
+  
+  # Bounds
+  geom_step(aes(y = S_L, color = "Lower sharp bound"),
+            linewidth = 1.2) +
+  geom_step(aes(y = S_U, color = "Upper sharp bound"),
+            linewidth = 1.2) +
+  
+  scale_x_continuous(breaks = seq(0, 36, by = 5), limits = c(0, 36)) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  
+  labs(
+    x = "t",
+    y = expression(hat(S)(t)),
+    color = NULL
+  ) +
+  
+  theme_minimal(base_size = 18) +
+  theme(
+    legend.position.inside = c(0.72, 0.82),
+    panel.grid.minor = element_blank()
+  )
+```
+ 
+## Censoring...
+
+Can we do better by leveraging background knowledge? (i.e., can we use assumptions we believe in)?
+
+- Let's look at survival in terms of discrete-time hazards:
+  - $S(t) = P(Y_t=0)$
+  - $= P(Y_t=0, Y_{t-1}=0, \dots, Y_{0}=0)$
+  - $=\prod\limits_{k=0}^tP(Y_k=0\mid Y_{k-1}=0, \dots, Y_{0}=0)$
+  - $=\prod\limits_{k=0}^tP(Y_k=0\mid Y_{k-1}=0)$
+  - $=\prod\limits_{k=0}^t\Big(1-\lambda(k)\Big)$
+- We still have the same issue of not observing $Y_t$ for all individuals. 
+
+ 
+## Censoring...
+
+Can we **identify** $S(t)$ in terms of variables we completely observe, under assumptions?
+
+- Independent censoring: $T \perp X$
+  - equivalently: $\{Y_t: t\in[0, +\infty]\} \perp X$
+  - $\lambda^*(k):=P(Y_k=1 \mid Y_{k-1}=0, X>k)$
+  - $= P(T=k \mid T \geq k, X>k) = P(T^*=k \mid T^* \geq k, X>k)$
+  - $S(t) =\prod\limits_{k=0}^t\Big(1-\lambda^*(k)\Big)$
+  
+## Censoring...
+
+$T^*$: ${\color{blue}6^+},6,6,6,7,{\color{blue}9^+,10^+},10,{\color{blue}11^+},13,16,{\color{blue}17^+}$ ${\color{blue}19^+,20^+},22,23,{\color{blue}25^+,32^+,32^+,34^+,35^+}$
+
+::: {.smaller}
+| Values of $t$  | # $T<t, C>t$ | $1-\lambda^*(t)$ | $\widehat{S}_{KM}(t)$ |
+|:-----------------|-----------------------------:|----------------------------------:|----------------------:|
+| $0  \le t < 6$   | $21$ | -- | $1$ |
+| $6  \le t < 7$   | $21$ | $18/21$ | $18/21 = 0.86$ |
+| $7  \le t < 10$  | $17$ | $16/17$ | $(18/21)(16/17) = 0.81$ |
+| $10 \le t < 13$  | $15$ | $14/15$ | $(18/21)(16/17)(14/15) = 0.75$ |
+| $13 \le t < 16$  | $12$ | $11/12$ | $(18/21)(16/17)(14/15)(11/12) = 0.69$ |
+| $16 \le t < 22$  | $11$ | $10/11$ | $(18/21)(16/17)(14/15)(11/12)(10/11) = 0.63$ |
+| $22 \le t < 23$  | $7$  | $6/7$ |  $(18/21)(16/17)(14/15)(11/12)(10/11)(6/7) = 0.54$ |
+| $23 \le t < 36$  | $6$  | $5/6$ |  $(18/21)(16/17)(14/15)(11/12)(10/11)(6/7)(5/6) = 0.45$ |
+:::
+  
+## Censoring...
+
+```{r}
+library(ggplot2)
+
+# Data
+x <- c(6,6,6,6,7,9,10,10,11,13,16,17,19,20,22,23,25,32,32,34,35)
+C <- c(1,0,0,0,0,1,1,0,1,0,0,1,1,1,0,0,1,1,1,1,1)
+
+T_L <- x
+T_U <- ifelse(C == 1, Inf, x)
+
+# Grid
+t_grid <- seq(0, 36, by = 0.01)
+
+# Bounds
+S_L <- sapply(t_grid, function(t) mean(T_L > t))
+S_U <- sapply(t_grid, function(t) mean(T_U > t))
+
+# --- Kaplan–Meier ---
+# Compute KM manually to stay transparent for teaching
+
+# Order data
+ord <- order(x)
+x_ord <- x[ord]
+C_ord <- C[ord]
+
+# Unique event times
+event_times <- sort(unique(x_ord[C_ord == 0]))
+
+# Initialize
+S_km_vals <- numeric(length(event_times))
+S_current <- 1
+
+for (j in seq_along(event_times)) {
+  t <- event_times[j]
+  
+  # Risk set: those still under observation just before t
+  Y_t <- sum(x_ord >= t)
+  
+  # Events at t
+  dN_t <- sum(x_ord == t & C_ord == 0)
+  
+  S_current <- S_current * (1 - dN_t / Y_t)
+  S_km_vals[j] <- S_current
+}
+
+# Turn into step function over grid
+S_KM <- sapply(t_grid, function(t) {
+  if (t < min(event_times)) return(1)
+  idx <- max(which(event_times <= t))
+  return(S_km_vals[idx])
+})
+
+# Data frame
+plot_df <- data.frame(
+  t = t_grid,
+  S_L = S_L,
+  S_U = S_U,
+  S_KM = S_KM
+)
+
+# Plot
+ggplot(plot_df, aes(x = t)) +
+  
+  # Ribbon (identified region)
+  geom_ribbon(aes(ymin = S_L, ymax = S_U),
+              fill = "gray70", alpha = 0.3) +
+  
+  # Bounds
+  geom_step(aes(y = S_L, color = "Lower bound"),
+            linewidth = 1.2) +
+  geom_step(aes(y = S_U, color = "Upper bound"),
+            linewidth = 1.2) +
+  
+  # KM curve
+  geom_step(aes(y = S_KM, color = "Kaplan–Meier"),
+            linewidth = 1.4, linetype = "solid") +
+  
+  scale_x_continuous(breaks = seq(0, 36, by = 5), limits = c(0, 36)) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.1)) +
+  
+  labs(
+    x = "t",
+    y = expression(hat(S)(t)),
+    color = NULL
+  ) +
+  
+  theme_minimal(base_size = 18) +
+  theme(
+    legend.position = c(0.72, 0.82),
+    panel.grid.minor = element_blank()
+  )
+```
+  
+  
+## The KM estimator, with censoring
+
+To estimate $S(t)$ for time $t$ within the interval $\tau_k$ and $\tau_{k+1}$ (i.e. $\tau_k \leq t < \tau_{k+1}$), consider the intervals defined by the ordered $K$ distinct observed event times,
+$[\tau_{0}, \tau_{1}), [\tau_{1}, \tau_{2}), \ldots, [\tau_{K-1}, \tau_{K}), [\tau_{K}, \tau_{K+1})$
+
+- We assume that $\tau_0=0, \tau_{K+1} =\infty, \;\; P(T > \tau_0) = 1.$
+- The KM estimator is constructed based on events within each interval $[\tau_{j}, \tau_{j+1})$:
+  - $d_j$ is the number of deaths in the interval $[\tau_{j}, \tau_{j+1})$
+  - $r_j$ is the number of individuals at risk in the interval $[\tau_{j}, \tau_{j+1})$
+
+
+## Censoring in the KM estimator
+
+The KM estimator of the survival function $S(t)=P(T > t)$ is
+$$\widehat{S}(t) = \prod_{j: \tau_j \leq t} \frac{ r_j - d_j } {r_j} = \prod_{j: \tau_j \leq t} \left(1 - \frac{d_j}{r_j}\right), \text{where}$$
+
+- $\tau_1, \ldots, \tau_K$ are the $K$ distinct observed event times. 
+- $d_j$ is the number of deaths at $\tau_j$
+- $c_j$ is the number of censored observations in the interval $[\tau_{j}, \tau_{j+1})$
+    - Censoring times tied at $\tau_j$ are included in $c_j$
+- $r_j$ is the number of individuals ``at risk'' right before $\tau_j$ (i.e. everyone who has an event or is censored *at or after* that time).
+    - Hence, $r_j = r_{j-1} - d_{j-1} - c_{j-1}$
+    - Alternatively, $r_j = \sum_{l \ge j}(c_l+d_l)$
+
+## Kaplan Meier
+
+- Uncensored data: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23
+- Censored data: $6^+,6,6,6,7,9^+,10^+,10,11^+,13,16,17^+$ $19^+,20^+,22,23,25^+,32^+,32^+,34^+,35^+$
+
+```{r, echo=TRUE}
+load("/Users/asarvet/Library/CloudStorage/OneDrive-UniversityofMassachusetts/UMass/Teaching/Topics/2026/Lectures/Unit4-Survival/Data/cox.oakes.leukemia.rda")
+library(survival)
+leukemia.remission <- survfit(Surv(time, relapse) ~ group, 
+                              data = cox.oakes.leukemia)
+```
+
+
+## Kaplan Meier
+
+```{r, echo=TRUE}
+plot(leukemia.remission, lty = 2:3, mark.time = TRUE, xlab = "Weeks", 
+     ylab = "Survival Function" )
+```
+
+
+
+
+## Numerical output
+
+\footnotesize
+```{r, echo=TRUE, eval=TRUE, tidy.opts=list(width.cutoff=40)}
+print(leukemia.remission)
+```
+
+## The KM numerical estimates, group = 0
+
+\scriptsize
+
+```{r echo = TRUE, eval=TRUE}
+leukemia.group.0 = subset.data.frame(cox.oakes.leukemia, group == 0)
+km.group.0 = survfit(Surv(time, relapse) ~ 1, data = leukemia.group.0)
+
+summary(km.group.0)
+```
+
+## The KM numerical estimates, group = 1
+
+\scriptsize
+
+```{r echo = TRUE, eval=TRUE}
+leukemia.group.1 = subset.data.frame(cox.oakes.leukemia, group == 1)
+km.group.1 = survfit(Surv(time, relapse) ~ 1, data = leukemia.group.1)
+
+summary(km.group.1)
+```
+
+\footnotesize
+
+\vspace{1cm}
+
+Subsets used here only to fit output on slides.
+
+\texttt{summary(leukemia.remission)} prints values for both groups.
+
+
+## Standard error of the KM estimator
+
+*Greenwood's formula* is the most commonly used estimate of the KM's standard error.
+$$\widehat{\text{var}} [\widehat{S}(t)] =
+[\widehat{S}(t)]^2 \, \sum_{j: \tau_j \leq t} \frac{d_j}{(r_j-d_j) r_j}$$
+
+$$\widehat{\text{s.e.}} [\widehat{S}(t)] =
+\widehat{S}(t) \, [\sum_{j: \tau_j \leq t} \frac{d_j}{(r_j-d_j) r_j}]^{1/2}$$
+
+- Since the KM estimator is a function of time, there is an estimate of the standard error (or the variance) at each time. 
+
